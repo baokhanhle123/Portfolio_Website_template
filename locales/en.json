@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "home": "Home"
+  },
+  "hero": {
+    "title": "Your Name",
+    "subtitle": "Your tagline here"
+  },
+  "footer": {
+    "copyright": "© 2026 Your Name. All rights reserved.",
+    "links": {
+      "title": "Quick Links",
+      "home": "Home"
+    }
+  }
+}

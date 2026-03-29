@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "home": "Trang chủ"
+  },
+  "hero": {
+    "title": "Tên của bạn",
+    "subtitle": "Khẩu hiệu của bạn ở đây"
+  },
+  "footer": {
+    "copyright": "© 2026 Tên của bạn. Tất cả quyền được bảo lưu.",
+    "links": {
+      "title": "Liên kết nhanh",
+      "home": "Trang chủ"
+    }
+  }
+}

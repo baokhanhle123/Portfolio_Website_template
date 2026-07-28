@@ -13,13 +13,6 @@ export const NAV_LINKS: readonly NavLink[] = [
 ] as const;
 
 /**
- * Section IDs used for scroll navigation and anchoring
- */
-export const SECTION_IDS = {
-  HERO: "hero",
-} as const;
-
-/**
  * Navbar configuration
  */
 export const NAVBAR_CONFIG = {

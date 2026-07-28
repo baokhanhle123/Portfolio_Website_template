@@ -17,13 +17,13 @@ export default function Footer() {
         </div>
 
         <div className={styles.links}>
-          <h4>{String(t("footer.links.title"))}</h4>
-          <a href="#hero">{String(t("footer.links.home"))}</a>
+          <h4>{t("footer.links.title")}</h4>
+          <a href="#hero">{t("footer.links.home")}</a>
         </div>
       </div>
 
       <div className={styles.bottom}>
-        <p>{String(t("footer.copyright"))}</p>
+        <p>{t("footer.copyright")}</p>
       </div>
     </footer>
   );

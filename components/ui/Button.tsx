@@ -2,6 +2,7 @@
 
 import React from "react";
 import { cn } from "@/utils";
+import type { ButtonSize, ButtonVariant } from "@/types";
 
 /**
  * Props for the Button component
@@ -10,9 +11,9 @@ interface ButtonProps {
   /** Content to display inside the button */
   children: React.ReactNode;
   /** Visual style variant of the button */
-  variant?: "primary" | "secondary" | "outline";
+  variant?: ButtonVariant;
   /** Size of the button */
-  size?: "sm" | "md" | "lg";
+  size?: ButtonSize;
   /** If provided, renders as a link instead of a button */
   href?: string;
   /** Click handler for button (only used when href is not provided) */
@@ -61,14 +62,14 @@ export default function Button({
   const buttonClasses = cn(
     // Base styles
     "inline-flex items-center justify-center rounded-button font-medium",
-    "transition-all duration-normal",
-    "focus:outline-none focus:ring-2 focus:ring-offset-2",
+    "transition-all duration-300",
+    "focus:outline-hidden focus:ring-2 focus:ring-offset-2",
     "disabled:opacity-50 disabled:cursor-not-allowed",
 
     // Variant styles
     {
       // Primary variant
-      "bg-primary text-white hover:bg-primary-dark focus:ring-primary/50 shadow-sm hover:shadow-md":
+      "bg-primary text-white hover:bg-primary-dark focus:ring-primary/50 shadow-xs hover:shadow-md":
         variant === "primary",
 
       // Secondary variant

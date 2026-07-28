@@ -32,7 +32,7 @@
 .logoText {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--color-primary);
 }
 
 .navLinks {
@@ -42,7 +42,7 @@
 }
 
 .navLink {
-  color: var(--text-primary);
+  color: var(--color-foreground);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
@@ -57,12 +57,12 @@
   left: 0;
   width: 0;
   height: 2px;
-  background: var(--primary);
+  background: var(--color-primary);
   transition: width var(--transition-fast);
 }
 
 .navLink:hover {
-  color: var(--primary);
+  color: var(--color-primary);
 }
 
 .navLink:hover::after {
@@ -92,7 +92,7 @@
   display: block;
   width: 100%;
   height: 2px;
-  background: var(--text-primary);
+  background: var(--color-foreground);
   transition: all var(--transition-fast);
 }
 
@@ -112,21 +112,21 @@
 .mobileMenu {
   display: none;
   padding: 1rem 2rem 2rem;
-  background: var(--background);
+  background: var(--color-background);
   border-top: 1px solid #eee;
 }
 
 .mobileLink {
   display: block;
   padding: 0.75rem 0;
-  color: var(--text-primary);
+  color: var(--color-foreground);
   text-decoration: none;
   font-weight: 500;
   border-bottom: 1px solid #eee;
 }
 
 .mobileLink:hover {
-  color: var(--primary);
+  color: var(--color-primary);
 }
 
 .mobileActions {

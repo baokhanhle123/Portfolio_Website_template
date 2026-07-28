@@ -1,6 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
+ * Port the test server listens on. Override with `PORT` when 3000 is already
+ * taken — otherwise `reuseExistingServer` will happily attach to whatever
+ * unrelated app is on that port and report false passes.
+ */
+const PORT = Number(process.env.PORT ?? 3000);
+const BASE_URL = `http://localhost:${PORT}`;
+
+/**
  * Playwright configuration for Portfolio Template E2E testing
  * @see https://playwright.dev/docs/test-configuration
  */
@@ -12,7 +20,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -43,7 +51,8 @@ export default defineConfig({
 
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:3000',
+    url: BASE_URL,
+    env: { PORT: String(PORT) },
     reuseExistingServer: !process.env.CI,
   },
 });

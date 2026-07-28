@@ -5,40 +5,34 @@
 export type Language = "en" | "vi";
 
 /**
- * Represents possible translation value types:
- * - string: Single translated text
- * - string[]: Array of translated texts (e.g., list items)
- * - Record: Nested translation object
+ * Any value that can appear in a translation file:
+ * - `string` — a single piece of translated text
+ * - `string[]` — a list (e.g. bullet points)
+ * - object — a nested group of keys
  */
 export type TranslationValue =
   | string
   | string[]
-  | { [key: string]: unknown };
+  | { readonly [key: string]: TranslationValue };
+
+/** Structure of a translation JSON file. */
+export type Translations = { readonly [key: string]: TranslationValue };
 
 /**
- * Structure of translation JSON files
+ * Resolves a dot-notation key to translated text.
+ * Returns the key itself when the lookup fails, so a missing translation shows
+ * up in the UI rather than rendering as an empty string.
  */
-export interface Translations {
-  [key: string]: TranslationValue;
-}
+export type TranslateFunction = (key: string) => string;
 
-/**
- * Translation function return type
- * Returns either a string or an array of strings
- */
-export type TranslateReturnType = string | string[];
+/** Resolves a dot-notation key to a list of translated strings. */
+export type TranslateListFunction = (key: string) => string[];
 
-/**
- * Type for the translation function
- */
-export type TranslateFunction = (key: string) => TranslateReturnType;
-
-/**
- * Language context value type
- */
+/** Value provided by `LanguageProvider` and read via `useLanguage()`. */
 export interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
   t: TranslateFunction;
+  tList: TranslateListFunction;
 }

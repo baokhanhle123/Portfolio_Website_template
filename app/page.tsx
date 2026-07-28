@@ -1,60 +1,30 @@
-import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { LANGUAGE_COOKIE, resolveLanguage } from "@/constants";
+import { translate } from "@/utils";
 
-export const metadata: Metadata = {
-  title: "Portfolio | Your Name",
-  description:
-    "Personal portfolio website showcasing projects, experience, and skills.",
-  keywords: [
-    "portfolio",
-    "developer",
-    "projects",
-    "web development",
-  ],
-  authors: [{ name: "Your Name" }],
-  openGraph: {
-    title: "Portfolio | Your Name",
-    description:
-      "Personal portfolio website showcasing projects, experience, and skills.",
-    type: "website",
-    locale: "en_US",
-    alternateLocale: "vi_VN",
-    siteName: "Portfolio",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Portfolio | Your Name",
-    description:
-      "Personal portfolio website showcasing projects, experience, and skills.",
-  },
-};
+export default async function Home() {
+  // Server Components translate with `translate(language, key)`; Client
+  // Components use the `t()` from `useLanguage()`. Both share one lookup, so
+  // the server HTML and the hydrated UI always agree.
+  const cookieStore = await cookies();
+  const language = resolveLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value);
 
-export default function Home() {
   return (
     <>
       <Navbar />
-      <main id="main-content" role="main">
+      <main id="main-content">
         <section
           id="hero"
-          className="section-padding"
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-            paddingTop: "6rem",
-          }}
+          className="flex min-h-screen flex-col items-center justify-center px-4 pt-24 pb-12 text-center md:px-8 md:pb-20"
         >
-          <div>
-            <h1 style={{ fontSize: "2.5rem", fontWeight: 700, marginBottom: "1rem", color: "var(--primary)" }}>
-              Template Ready
-            </h1>
-            <p style={{ fontSize: "1.2rem", color: "var(--text-secondary)", maxWidth: "600px" }}>
-              This is a clean Next.js portfolio template. Start building your sections here.
-            </p>
-          </div>
+          <h1 className="mb-4 text-display-sm text-primary">
+            {translate(language, "hero.title")}
+          </h1>
+          <p className="max-w-[600px] text-xl text-foreground-secondary">
+            {translate(language, "hero.subtitle")}
+          </p>
         </section>
       </main>
       <Footer />

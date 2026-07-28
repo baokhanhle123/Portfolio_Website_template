@@ -1,35 +1,34 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageToggle } from "@/components/ui";
 import { NAV_LINKS, NAVBAR_CONFIG } from "@/constants";
 import styles from "@/styles/Navbar.module.css";
 
+/** Subscribe to window scroll. Declared at module scope so the reference is stable. */
+function subscribeToScroll(onStoreChange: () => void) {
+  window.addEventListener("scroll", onStoreChange, { passive: true });
+  return () => window.removeEventListener("scroll", onStoreChange);
+}
+
+const getIsScrolled = () => window.scrollY > NAVBAR_CONFIG.SCROLL_THRESHOLD;
+
+/** The server has no scroll position, so it always renders the un-scrolled navbar. */
+const getIsScrolledOnServer = () => false;
+
 export default function Navbar() {
   const { t } = useLanguage();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  // Mount detection - prevents hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return; // Guard: only run after client-side mount
-
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > NAVBAR_CONFIG.SCROLL_THRESHOLD);
-    };
-
-    // Set initial scroll state after mount
-    setIsScrolled(window.scrollY > NAVBAR_CONFIG.SCROLL_THRESHOLD);
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [mounted]);
+  // `useSyncExternalStore` is the right tool for reading a browser API during
+  // render: it gives React a server snapshot for SSR and subscribes for
+  // updates, with no mount flag and no setState-inside-an-effect.
+  const isScrolled = useSyncExternalStore(
+    subscribeToScroll,
+    getIsScrolled,
+    getIsScrolledOnServer
+  );
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -47,7 +46,6 @@ export default function Navbar() {
   return (
     <nav
       className={`${styles.navbar} ${isScrolled ? styles.scrolled : ""}`}
-      role="navigation"
       aria-label="Main navigation"
     >
       <div className={styles.container}>
@@ -68,7 +66,7 @@ export default function Navbar() {
               className={styles.navLink}
               onClick={(e) => handleNavClick(e, link.href)}
             >
-              {String(t(`nav.${link.key}`))}
+              {t(`nav.${link.key}`)}
             </a>
           ))}
         </div>
@@ -100,7 +98,7 @@ export default function Navbar() {
               onClick={(e) => handleNavClick(e, link.href)}
               role="menuitem"
             >
-              {String(t(`nav.${link.key}`))}
+              {t(`nav.${link.key}`)}
             </a>
           ))}
           <div className={styles.mobileActions}>

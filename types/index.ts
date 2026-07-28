@@ -17,13 +17,3 @@ export interface NavLink {
   key: string;
   href: string;
 }
-
-// ============================================
-// Icon Component Props
-// ============================================
-
-export interface IconProps {
-  className?: string;
-  "aria-label"?: string;
-  "aria-hidden"?: boolean;
-}

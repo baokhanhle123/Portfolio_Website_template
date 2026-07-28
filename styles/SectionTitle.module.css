@@ -8,7 +8,7 @@
 
 .badge {
   display: inline-block;
-  color: var(--primary);
+  color: var(--color-primary);
   font-size: 1.5rem;
   font-weight: 300;
   margin-bottom: 0.5rem;
@@ -17,7 +17,7 @@
 .title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--color-primary);
   margin: 0 0 0.75rem;
   line-height: 1.2;
 }
@@ -36,13 +36,13 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--text-secondary);
+  background: var(--color-foreground-secondary);
   opacity: 0.5;
 }
 
 .subtitle {
   font-size: 1.1rem;
-  color: var(--text-secondary);
+  color: var(--color-foreground-secondary);
   max-width: 600px;
   line-height: 1.6;
   margin: 0;
@@ -54,7 +54,7 @@
 
 /* Light variant for dark backgrounds */
 .light .title {
-  color: var(--text-light);
+  color: var(--color-foreground-light);
 }
 
 .light .subtitle {
@@ -62,7 +62,7 @@
 }
 
 .light .dots span {
-  background: var(--text-light);
+  background: var(--color-foreground-light);
 }
 
 @media (max-width: 768px) {

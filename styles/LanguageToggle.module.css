@@ -5,7 +5,7 @@
   padding: 0.5rem 0.75rem;
   border: 1px solid #ddd;
   border-radius: 20px;
-  background: var(--background);
+  background: var(--color-background);
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
@@ -13,16 +13,16 @@
 }
 
 .toggle:hover {
-  border-color: var(--primary);
+  border-color: var(--color-primary);
 }
 
 .toggle span {
-  color: var(--text-secondary);
+  color: var(--color-foreground-secondary);
   transition: color var(--transition-fast);
 }
 
 .active {
-  color: var(--primary) !important;
+  color: var(--color-primary) !important;
   font-weight: 600;
 }
 

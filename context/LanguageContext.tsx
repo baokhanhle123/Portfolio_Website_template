@@ -1,125 +1,77 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import en from "@/locales/en.json";
-import vi from "@/locales/vi.json";
-import type {
-  Language,
-  Translations,
-  LanguageContextType,
-  TranslateReturnType,
-  TranslationValue,
-} from "@/types/i18n";
-
-const translations: Record<Language, Translations> = { en, vi };
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { LANGUAGE_COOKIE, LANGUAGE_COOKIE_MAX_AGE } from "@/constants";
+import { translate, translateList } from "@/utils";
+import type { Language, LanguageContextType } from "@/types/i18n";
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 /**
- * Retrieves a nested value from translation object using dot notation
- * @param obj - Translation object
- * @param path - Dot-separated path (e.g., "nav.home" or "solution.features.scan.title")
- * @returns The translation value (string or string array), or the path key if not found
+ * Provides the active language to the client tree.
+ *
+ * `initialLanguage` comes from the root layout, which reads the language cookie
+ * on the server. Because the provider starts in the correct language there is
+ * no mount gate, no double render, and no flash of the default language.
  */
-function getNestedValue(
-  obj: Record<string, TranslationValue>,
-  path: string
-): TranslateReturnType {
-  const keys = path.split(".");
-  let result: TranslationValue = obj;
+export function LanguageProvider({
+  initialLanguage,
+  children,
+}: {
+  initialLanguage: Language;
+  children: ReactNode;
+}) {
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  const router = useRouter();
 
-  for (const key of keys) {
-    if (result && typeof result === "object" && !Array.isArray(result) && key in result) {
-      result = (result as Record<string, TranslationValue>)[key];
-    } else if (Array.isArray(result)) {
-      // If we hit an array, return it
-      return result;
-    } else {
-      // Return key if path not found (fallback)
-      return path;
-    }
-  }
-
-  // Ensure we return either string or string[]
-  if (typeof result === "string") {
-    return result;
-  } else if (Array.isArray(result)) {
-    return result;
-  } else {
-    // If we got an object, return the path as fallback
-    return path;
-  }
-}
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem("portfolio-language") as Language;
-    if (saved && (saved === "en" || saved === "vi")) {
-      setLanguageState(saved);
-      document.documentElement.lang = saved; // Sync HTML lang attribute on mount
-    }
-  }, []);
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    localStorage.setItem("portfolio-language", lang);
-    document.documentElement.lang = lang;
-  };
-
-  const toggleLanguage = () => {
-    const newLang = language === "en" ? "vi" : "en";
-    setLanguage(newLang);
-  };
-
-  const t = (key: string): TranslateReturnType => {
-    return getNestedValue(
-      translations[language] as unknown as Record<string, TranslationValue>,
-      key
-    );
-  };
-
-  // Prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <LanguageContext.Provider
-        value={{
-          language: "en",
-          setLanguage: () => {},
-          toggleLanguage: () => {},
-          t: (key: string): TranslateReturnType =>
-            getNestedValue(en as unknown as Record<string, TranslationValue>, key),
-        }}
-      >
-        {children}
-      </LanguageContext.Provider>
-    );
-  }
-
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
+  const setLanguage = useCallback(
+    (lang: Language) => {
+      setLanguageState(lang);
+      // Persist to a cookie so the server renders this language from now on.
+      document.cookie = `${LANGUAGE_COOKIE}=${lang}; path=/; max-age=${LANGUAGE_COOKIE_MAX_AGE}; SameSite=Lax`;
+      // The <html> element lives outside the React tree that re-renders here.
+      document.documentElement.lang = lang;
+      // Server Components (e.g. the hero in app/page.tsx) translated with the
+      // *old* cookie are still on screen. router.refresh() re-renders them on
+      // the server with the new cookie and reconciles them in, without a full
+      // page load and without discarding client state. Skip this and any
+      // server-rendered copy stays stale until the next navigation.
+      router.refresh();
+    },
+    [router]
   );
+
+  const value = useMemo<LanguageContextType>(
+    () => ({
+      language,
+      setLanguage,
+      toggleLanguage: () => setLanguage(language === "en" ? "vi" : "en"),
+      t: (key: string) => translate(language, key),
+      tList: (key: string) => translateList(language, key),
+    }),
+    [language, setLanguage]
+  );
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 /**
  * Hook to access the language context
  *
  * @description
- * Provides access to the current language, language setter, toggle function,
- * and translation function. Must be used within a LanguageProvider.
+ * Provides the current language, a language setter, a toggle, and the
+ * translation helpers. Must be used within a `LanguageProvider`.
  *
  * @throws {Error} If used outside of a LanguageProvider
  *
  * @returns {LanguageContextType} Language context value containing:
  * - `language`: Current language ("en" | "vi")
- * - `setLanguage`: Function to set a specific language
- * - `toggleLanguage`: Function to toggle between languages
- * - `t`: Translation function that accepts dot-notation keys
+ * - `setLanguage`: Set a specific language
+ * - `toggleLanguage`: Switch between languages
+ * - `t`: Translate a dot-notation key to a string
+ * - `tList`: Translate a dot-notation key to a string array
  *
  * @example
  * ```tsx

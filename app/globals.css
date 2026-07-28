@@ -1,63 +1,206 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-:root {
-  /* Portfolio Brand Colors — customize these for your project */
-  --primary: #6366F1;
-  --primary-dark: #4F46E5;
-  --primary-light: #818CF8;
-  --secondary: #06B6D4;
-  --secondary-dark: #0891B2;
-  --secondary-light: #67E8F9;
+/* ──────────────────────────────────────────────────────────────────────────
+   DESIGN TOKENS — the single source of truth for this template.
 
-  /* Backgrounds */
-  --background: #ffffff;
-  --background-alt: #F8F9FA;
-  --foreground: #1A1A2E;
+   Every entry below generates BOTH a Tailwind utility class and a real CSS
+   custom property. `--color-primary` gives you `bg-primary`/`text-primary`
+   in JSX *and* `var(--color-primary)` inside CSS Modules, so a brand colour
+   is defined exactly once. Customise the palette here and nowhere else.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Brand */
+  --color-primary: #6366f1; /* Indigo */
+  --color-primary-dark: #4f46e5;
+  --color-primary-light: #818cf8;
+
+  --color-secondary: #06b6d4; /* Cyan */
+  --color-secondary-dark: #0891b2;
+  --color-secondary-light: #67e8f9;
+
+  /* Surfaces */
+  --color-background: #ffffff;
+  --color-background-alt: #f8f9fa;
 
   /* Text */
-  --text-primary: #1A1A2E;
-  --text-secondary: #7D7987;
-  --text-light: #FFFFFF;
+  --color-foreground: #1a1a2e;
+  --color-foreground-secondary: #7d7987;
+  --color-foreground-light: #ffffff;
 
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #6366F1 0%, #818CF8 100%);
-  --gradient-secondary: linear-gradient(135deg, #06B6D4 0%, #67E8F9 100%);
+  /* Gray scale */
+  --color-gray-50: #f8f9fa;
+  --color-gray-100: #f1f3f5;
+  --color-gray-200: #e9ecef;
+  --color-gray-300: #dee2e6;
+  --color-gray-400: #ced4da;
+  --color-gray-500: #adb5bd;
+  --color-gray-600: #868e96;
+  --color-gray-700: #495057;
+  --color-gray-800: #343a40;
+  --color-gray-900: #212529;
 
-  /* Shadows */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  /* Typography. `--font-be-vietnam-pro` is injected by next/font on the <html>
+     element in layout.tsx — it must be declared on the same element as this
+     variable, or the substitution below resolves to nothing. next/font already
+     supplies the family plus a metric-matched fallback, so only the generic
+     stack is repeated here. */
+  --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
+
+  --text-display-lg: 4rem;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--font-weight: 700;
+  --text-display-md: 3rem;
+  --text-display-md--line-height: 1.2;
+  --text-display-md--font-weight: 700;
+  --text-display-sm: 2.5rem;
+  --text-display-sm--line-height: 1.2;
+  --text-display-sm--font-weight: 700;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 1.3;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.875rem;
+  --text-h2--line-height: 1.3;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--font-weight: 600;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.4;
+  --text-h4--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+
+  /* Section spacing */
+  --spacing-section: 5rem;
+  --spacing-section-mobile: 3rem;
+
+  /* Shadows — note the v4 scale is shifted one step down from v3:
+     what used to be `shadow-sm` is now `shadow-xs`, and so on. */
+  --shadow-xs: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.15);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover: 0 8px 16px rgba(0, 0, 0, 0.12);
 
-  /* Transitions */
+  /* Radii */
+  --radius-card: 1rem;
+  --radius-button: 9999px; /* Fully rounded buttons */
+
+  /* Animations */
+  --animate-fade-in: fadeIn 0.6s ease-out forwards;
+  --animate-slide-up: slideUp 0.6s ease-out forwards;
+  --animate-slide-down: slideDown 0.6s ease-out forwards;
+  --animate-slide-left: slideLeft 0.6s ease-out forwards;
+  --animate-slide-right: slideRight 0.6s ease-out forwards;
+  --animate-scale-in: scaleIn 0.4s ease-out forwards;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Tokens with no Tailwind theme namespace, consumed from CSS Modules via
+   var(). There is no matching utility class for these. */
+:root {
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-light) 100%
+  );
+  --gradient-secondary: linear-gradient(
+    135deg,
+    var(--color-secondary) 0%,
+    var(--color-secondary-light) 100%
+  );
+
   --transition-fast: 0.2s ease;
   --transition-normal: 0.3s ease;
   --transition-slow: 0.5s ease;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-body {
-  color: var(--text-primary);
-  background: var(--background);
-  font-family: "Be Vietnam Pro", Arial, Helvetica, sans-serif;
-  line-height: 1.6;
+@keyframes slideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Utility classes for animations */
+@keyframes slideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    background: var(--color-background);
+    line-height: 1.6;
+  }
+}
+
+/* Scroll-reveal classes toggled by <AnimatedSection>. */
 .animate-on-scroll {
   opacity: 0;
   transform: translateY(30px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
 }
 
 .animate-on-scroll.visible {
@@ -65,13 +208,13 @@ body {
   transform: translateY(0);
 }
 
-/* Section padding utility */
+/* Section padding utility. */
 .section-padding {
-  padding: 5rem 2rem;
+  padding: var(--spacing-section) 2rem;
 }
 
 @media (max-width: 768px) {
   .section-padding {
-    padding: 3rem 1rem;
+    padding: var(--spacing-section-mobile) 1rem;
   }
 }
